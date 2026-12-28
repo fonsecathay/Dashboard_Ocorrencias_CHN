@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { TriageItem } from "@/lib/triage";
 
 const SHARED_ID = "shared";
 const LOCAL_KEY = "chn-dashboard-data";
@@ -28,7 +29,7 @@ export interface QuaseFalhaRecord {
   dataLimite?: string;
 }
 
-type AppState = { tdn: TDNRecord[]; quaseFalha: QuaseFalhaRecord[]; metaQuaseFalha: number };
+type AppState = { tdn: TDNRecord[]; quaseFalha: QuaseFalhaRecord[]; metaQuaseFalha: number; triage: TriageItem[] };
 
 interface Ctx {
   state: AppState;
@@ -39,6 +40,8 @@ interface Ctx {
   removeManyTDN: (ids: (string | number)[]) => void;
   updateTDN: (id: string | number, campos: Partial<Omit<TDNRecord, "id">>) => void;
   updateQF: (mes: string, ano: number, campos: Partial<QuaseFalhaRecord>) => void;
+  addManyTriage: (items: TriageItem[]) => void;
+  updateTriage: (id: string, campos: Partial<Omit<TriageItem, "id">>) => void;
   setMeta: (m: number) => void;
   importJSON: (s: AppState) => void;
   saveToCloud: () => Promise<void>;
@@ -54,14 +57,15 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [tdn, setTdn] = useState<TDNRecord[]>([]);
   const [quaseFalha, setQuaseFalha] = useState<QuaseFalhaRecord[]>([]);
   const [metaQuaseFalha, setMetaQuaseFalha] = useState<number>(0.65);
+  const [triage, setTriage] = useState<TriageItem[]>([]);
   const [cloudUpdatedAt, setCloudUpdatedAt] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<string>("Carregando...");
 
   // evita salvar antes de carregar, e evita eco do próprio salvamento
   const loadedRef = useRef(false);
   const applyingRemoteRef = useRef(false);
-  const stateRef = useRef<AppState>({ tdn, quaseFalha, metaQuaseFalha });
-  stateRef.current = { tdn, quaseFalha, metaQuaseFalha };
+  const stateRef = useRef<AppState>({ tdn, quaseFalha, metaQuaseFalha, triage });
+  stateRef.current = { tdn, quaseFalha, metaQuaseFalha, triage };
 
   const cloudAvailable = true;
 
@@ -82,6 +86,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     setTdn(Array.isArray(s.tdn) ? s.tdn : []);
     setQuaseFalha(Array.isArray(s.quaseFalha) ? s.quaseFalha : []);
     setMetaQuaseFalha(typeof s.metaQuaseFalha === "number" ? s.metaQuaseFalha : 0.65);
+    setTriage(Array.isArray(s.triage) ? s.triage : []);
   };
 
   // Carrega da nuvem (com cache local como fallback offline)
@@ -150,7 +155,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   // Salva automaticamente (local + nuvem, com debounce)
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify({ tdn, quaseFalha, metaQuaseFalha }));
+      localStorage.setItem(LOCAL_KEY, JSON.stringify({ tdn, quaseFalha, metaQuaseFalha, triage }));
     }
 
     if (!loadedRef.current) return;
@@ -166,7 +171,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tdn, quaseFalha, metaQuaseFalha]);
+  }, [tdn, quaseFalha, metaQuaseFalha, triage]);
 
   const persist = async () => {
     const updatedAt = new Date().toISOString();
@@ -188,6 +193,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     setTdn([]);
     setQuaseFalha([]);
     setMetaQuaseFalha(0.65);
+    setTriage([]);
   };
 
   const addTDN = (record: Omit<TDNRecord, "id">) => {
@@ -218,6 +224,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     setTdn(s.tdn ?? []);
     setQuaseFalha(s.quaseFalha ?? []);
     setMetaQuaseFalha(s.metaQuaseFalha ?? 0.65);
+    setTriage(s.triage ?? []);
   };
 
   const saveToCloud = async () => {
@@ -244,8 +251,16 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     setSyncStatus("Sincronizado");
   };
 
+  const addManyTriage = (items: TriageItem[]) => {
+    setTriage((prev) => [...items, ...prev]);
+  };
+
+  const updateTriage = (id: string, campos: Partial<Omit<TriageItem, "id">>) => {
+    setTriage((prev) => prev.map((item) => (item.id === id ? { ...item, ...campos } : item)));
+  };
+
   const value: Ctx = {
-    state: { tdn, quaseFalha, metaQuaseFalha },
+    state: { tdn, quaseFalha, metaQuaseFalha, triage },
     reset,
     addTDN,
     addManyTDN,
@@ -253,6 +268,8 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     removeManyTDN,
     updateTDN,
     updateQF,
+    addManyTriage,
+    updateTriage,
     setMeta: setMetaQuaseFalha,
     importJSON,
     saveToCloud,

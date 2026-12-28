@@ -8,6 +8,13 @@
       "when": 1798485452451,
       "tag": "0000_restrict_dashboard_state_to_shared_record",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798485773433,
+      "tag": "0001_add_triage_photo_access",
+      "breakpoints": true
     }
   ]
 }

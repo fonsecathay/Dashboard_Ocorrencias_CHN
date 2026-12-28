@@ -16,6 +16,22 @@ export type Categoria =
   | "Abastecimento geral"
   | "Outros";
 
+export const CATEGORIAS: Categoria[] = [
+  "Qualidade",
+  "Falta de item",
+  "Dieta Errada",
+  "Atraso",
+  "Higiene",
+  "Temperatura",
+  "Produto sem identificação",
+  "Recolhimento de bandejas",
+  "Abastecimento de água",
+  "Ausência de entrega",
+  "Entrega errada",
+  "Abastecimento geral",
+  "Outros",
+];
+
 export type Refeicao =
   | "Desjejum"
   | "Avulso"

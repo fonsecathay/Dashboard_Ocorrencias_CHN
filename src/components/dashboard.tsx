@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 import { Download, Plus, Trash2, AlertTriangle, TrendingUp, Clock, Users, Building2, FileSpreadsheet, Moon, Sun, Utensils, Pencil } from "lucide-react";
 import logo from "@/assets/logo-chn.png";
-import { MESES, type Categoria, type PublicoAlvo, type Refeicao, type Unidade, type Plantao } from "@/lib/dashboard-data";
+import { MESES, CATEGORIAS, type Categoria, type PublicoAlvo, type Refeicao, type Unidade, type Plantao } from "@/lib/dashboard-data";
 import { parseSpreadsheet } from "@/lib/spreadsheet-import";
 
 function useDarkMode() {
@@ -41,7 +41,6 @@ function useDarkMode() {
   return { dark, toggle };
 }
 
-const CATEGORIAS: Categoria[] = ["Qualidade", "Falta de item", "Dieta Errada", "Atraso", "Higiene", "Temperatura", "Produto sem identificação", "Recolhimento de bandejas", "Abastecimento de água", "Ausência de entrega", "Entrega errada", "Abastecimento geral", "Outros"];
 const REFEICOES: Refeicao[] = ["Desjejum", "Avulso", "Almoço", "Lanche", "Jantar", "Ceia", "Refeição não informada"];
 const PUBLICOS: PublicoAlvo[] = ["Paciente", "Acompanhante"];
 const UNIDADES: Unidade[] = ["I", "II", "III", "IV", "V"];
@@ -724,7 +723,7 @@ function TDNView({ ano, mes, plantao }: { ano: number; mes: number | null; plant
   );
 }
 
-type TDNFormValues = {
+export type TDNFormValues = {
   data: string;
   categoria: Categoria;
   refeicao: Refeicao;
@@ -735,7 +734,7 @@ type TDNFormValues = {
   plantao: Plantao;
 };
 
-function TDNFormDialog({
+export function TDNFormDialog({
   title,
   initial,
   onSave,
