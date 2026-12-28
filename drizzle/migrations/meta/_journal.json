@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798485452451,
+      "tag": "0000_restrict_dashboard_state_to_shared_record",
+      "breakpoints": true
+    }
+  ]
+}
